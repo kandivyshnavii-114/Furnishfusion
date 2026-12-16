@@ -1,0 +1,519 @@
+{% extends "base.html" %}
+{% from "_macros.html" import furniture_media %}
+
+{% block title %}FurnishFusion | Curated Modern Furniture{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero {
+    padding: 36px 0 28px;
+  }
+  .hero-box {
+    background: linear-gradient(135deg, #241E1A 0%, #3A2E27 65%, #5C3D2E 100%);
+    color: #FAF7F2;
+    border-radius: 20px;
+    padding: 46px 42px;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 32px;
+    align-items: center;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    position: relative;
+  }
+  .hero-eyebrow {
+    display: inline-block;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #E7B99F;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 3.8vw, 3.1rem);
+    line-height: 1.15;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero p {
+    color: #DED5CA;
+    font-size: 1rem;
+    max-width: 540px;
+    margin-bottom: 24px;
+  }
+  .hero-cta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .hero-preview {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 16px;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .hero-photo-tile {
+    border-radius: 11px;
+    overflow: hidden;
+    height: 118px;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  .hero-photo-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .hero-photo-cap {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    background: rgba(24, 20, 17, 0.78);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+  }
+  .hero-stat {
+    background: rgba(250, 247, 242, 0.95);
+    color: var(--ink);
+    border-radius: 11px;
+    padding: 12px 14px;
+  }
+  .hero-stat strong {
+    display: block;
+    font-size: 1.25rem;
+    font-family: var(--font-serif);
+    color: var(--accent);
+  }
+  .hero-stat span { font-size: 0.78rem; color: var(--muted); }
+
+  /* Filter Panel */
+  .filter-card {
+    padding: 20px;
+    margin-bottom: 28px;
+  }
+  .filter-grid {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 1.2fr 0.9fr 0.9fr 1.1fr auto;
+    gap: 12px;
+    align-items: end;
+  }
+  .filter-grid .form-group { margin-bottom: 0; }
+  .collection-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    align-items: center;
+  }
+  .pill-link {
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    font-size: 0.81rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--bg);
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .pill-link:hover, .pill-link.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .filter-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.18);
+    flex-shrink: 0;
+  }
+  .swatch-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .swatch-btn {
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px rgba(30,25,22,0.25);
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    padding: 0;
+  }
+  .swatch-btn:hover { transform: scale(1.14); }
+  .swatch-btn.active {
+    box-shadow: 0 0 0 2px var(--ink);
+    transform: scale(1.1);
+  }
+  .swatch-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-left: 3px;
+  }
+
+  .catalog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .catalog-header h2 {
+    font-family: var(--font-serif);
+    font-size: 1.6rem;
+  }
+
+  /* Product Grid */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+    gap: 22px;
+  }
+  .product-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+  }
+  .product-media {
+    position: relative;
+    height: 205px;
+    background: var(--surface-alt);
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .product-media .badge-top {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+  }
+  .product-media .rating-pill {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(255,255,255,0.92);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    border: 1px solid var(--border);
+  }
+  .product-body {
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .product-meta {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .product-title {
+    font-size: 1.06rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    line-height: 1.3;
+  }
+  .product-title a:hover { color: var(--accent); }
+  .product-sub {
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin-bottom: 14px;
+    flex: 1;
+  }
+  .product-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    gap: 10px;
+  }
+  .price-tag {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .stock-note { font-size: 0.74rem; color: var(--sage); font-weight: 600; display: block; }
+  .stock-note.out { color: var(--danger); }
+
+  .empty-state {
+    padding: 56px 24px;
+    text-align: center;
+  }
+
+  @media (max-width: 1024px) {
+    .filter-grid { grid-template-columns: repeat(3, 1fr); }
+    .hero-box { grid-template-columns: 1fr; padding: 32px 26px; }
+  }
+  @media (max-width: 600px) {
+    .filter-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="hero-box">
+      <div>
+        <span class="hero-eyebrow">2026 Architectural Living Collection</span>
+        <h1>Spaces Shaped With Warmth, Craft &amp; Quiet Precision.</h1>
+        <p>
+          Explore heirloom-grade sofas, solid oak dining tables, and studio essentials
+          curated for modern homes. Backed by AWS cloud reliability and instant order alerts.
+        </p>
+        <div class="hero-cta">
+          <a href="#catalog" class="btn btn-primary">Explore Collection</a>
+          <a href="{{ url_for('index', collection='Nordic Oak') }}#catalog" class="btn btn-outline" style="background:transparent; color:#FAF7F2; border-color:rgba(255,255,255,0.35);">Nordic Oak Series</a>
+        </div>
+      </div>
+
+      <div class="hero-preview">
+        <div class="hero-photo-tile">
+          <img src="/media/sofa_emerald" alt="Emerald Velvet Sofa" />
+          <span class="hero-photo-cap">Emerald Velvet</span>
+        </div>
+        <div class="hero-photo-tile">
+          <img src="/media/armchair_teal" alt="Peacock Teal Lounge Chair" />
+          <span class="hero-photo-cap">Peacock Teal</span>
+        </div>
+        <div class="hero-stat">
+          <strong>{{ total_catalog_count }} Pieces</strong>
+          <span>Real Studio Photography</span>
+        </div>
+        <div class="hero-stat">
+          <strong>7 Color Palettes</strong>
+          <span>Emerald, Cobalt, Terracotta &amp; More</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="catalog" class="container">
+  <form class="card filter-card" method="GET" action="{{ url_for('index') }}#catalog">
+    <div class="filter-grid">
+      <div class="form-group">
+        <label class="form-label" for="q">Search Furniture</label>
+        <input type="text" id="q" name="q" class="form-control"
+               placeholder="Sofa, walnut, velvet, desk..." value="{{ filters.q }}" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="category">Category</label>
+        <select id="category" name="category" class="form-control">
+          <option value="All" {% if filters.category == 'All' %}selected{% endif %}>All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="collection">Collection</label>
+        <select id="collection" name="collection" class="form-control">
+          <option value="All" {% if filters.collection == 'All' %}selected{% endif %}>All Collections</option>
+          {% for col in collections %}
+            <option value="{{ col }}" {% if filters.collection == col %}selected{% endif %}>{{ col }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="min_price">Min ($)</label>
+        <input type="number" id="min_price" name="min_price" class="form-control" min="0" step="50"
+               placeholder="0" value="{{ filters.min_price }}" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="max_price">Max ($)</label>
+        <input type="number" id="max_price" name="max_price" class="form-control" min="0" step="50"
+               placeholder="3000" value="{{ filters.max_price }}" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="sort">Sort By</label>
+        <select id="sort" name="sort" class="form-control">
+          <option value="featured" {% if filters.sort == 'featured' %}selected{% endif %}>Featured</option>
+          <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          <option value="rating" {% if filters.sort == 'rating' %}selected{% endif %}>Top Rated</option>
+          <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest Arrivals</option>
+        </select>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button type="submit" class="btn btn-dark">Filter</button>
+        <a href="{{ url_for('index') }}#catalog" class="btn btn-outline">Reset</a>
+      </div>
+    </div>
+
+    <div class="collection-pills">
+      <span style="font-size:0.8rem; font-weight:700; color:var(--muted);">Quick Rooms:</span>
+      <a href="{{ url_for('index', color_family=filters.color_family) }}#catalog" class="pill-link {% if filters.category == 'All' %}active{% endif %}">All</a>
+      {% for cat in categories %}
+        <a href="{{ url_for('index', category=cat, color_family=filters.color_family) }}#catalog"
+           class="pill-link {% if filters.category == cat %}active{% endif %}">{{ cat }}</a>
+      {% endfor %}
+      <label style="margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:0.84rem; font-weight:600; cursor:pointer;">
+        <input type="checkbox" name="in_stock" value="1" {% if filters.in_stock %}checked{% endif %} onchange="this.form.submit()" />
+        In Stock Only
+      </label>
+    </div>
+
+    {% set family_hex = {
+      'Green & Sage': '#2D6A4F',
+      'Blue & Navy': '#1D4E89',
+      'Terracotta & Rose': '#C45B3B',
+      'Yellow & Brass': '#D49B27',
+      'Wood & Cognac': '#8B5A3C',
+      'Ivory & Neutral': '#E5DDD0',
+      'Charcoal & Espresso': '#36393F'
+    } %}
+    <div class="collection-pills" style="margin-top:10px; padding-top:10px;">
+      <span style="font-size:0.8rem; font-weight:700; color:var(--muted);">Color Palette:</span>
+      <a href="{{ url_for('index', category=filters.category) }}#catalog"
+         class="pill-link {% if filters.color_family == 'All' %}active{% endif %}">All Colors</a>
+      {% for cf in color_families %}
+        <a href="{{ url_for('index', category=filters.category, color_family=cf) }}#catalog"
+           class="pill-link {% if filters.color_family == cf %}active{% endif %}">
+          <span class="filter-dot" style="background:{{ family_hex.get(cf, '#888') }};"></span>
+          {{ cf }}
+        </a>
+      {% endfor %}
+    </div>
+    <input type="hidden" name="color_family" value="{{ filters.color_family }}" />
+  </form>
+
+  <div class="catalog-header">
+    <h2>
+      {% if filters.category and filters.category != 'All' %}
+        {{ filters.category }} Furniture
+      {% elif filters.collection and filters.collection != 'All' %}
+        {{ filters.collection }} Collection
+      {% else %}
+        Curated Furniture Catalog
+      {% endif %}
+    </h2>
+    <span class="badge">{{ products|length }} {{ 'piece' if products|length == 1 else 'pieces' }} shown</span>
+  </div>
+
+  {% if products %}
+    <div class="product-grid">
+      {% for p in products %}
+        <article class="card product-card" data-product-id="{{ p.product_id }}" data-selected-color="{{ p.color }}">
+          <a href="{{ url_for('product_detail', product_id=p.product_id) }}" class="product-media">
+            {{ furniture_media(p.resolved_image, p.name, "art-svg", "img-" ~ p.product_id) }}
+            {% if p.featured %}
+              <span class="badge badge-accent badge-top">Featured</span>
+            {% endif %}
+            <span class="rating-pill">&#9733; {{ "%.1f"|format(p.rating|float) }}</span>
+          </a>
+          <div class="product-body">
+            <div class="product-meta">{{ p.category }} &middot; {{ p.collection }}</div>
+            <h3 class="product-title">
+              <a href="{{ url_for('product_detail', product_id=p.product_id) }}">{{ p.name }}</a>
+            </h3>
+            <p class="product-sub">{{ p.material }}</p>
+
+            {% if p.resolved_colors %}
+              <div class="swatch-row">
+                {% for opt in p.resolved_colors %}
+                  <button type="button"
+                          class="swatch-btn {% if loop.first %}active{% endif %}"
+                          style="background-color: {{ opt.hex }};"
+                          title="{{ opt.name }}"
+                          aria-label="Select {{ opt.name }}"
+                          onclick="selectCardColor(this, '{{ p.product_id }}', '{{ opt.name }}', '{{ opt.image_url }}')"></button>
+                {% endfor %}
+                <span class="swatch-label" id="color-lbl-{{ p.product_id }}">{{ p.color }}</span>
+              </div>
+            {% endif %}
+
+            <div class="product-footer">
+              <div>
+                <span class="price-tag">${{ "{:,.2f}".format(p.price|float) }}</span>
+                {% if p.stock|int > 0 %}
+                  <span class="stock-note">{{ p.stock }} in stock</span>
+                {% else %}
+                  <span class="stock-note out">Out of stock</span>
+                {% endif %}
+              </div>
+              {% if p.stock|int > 0 %}
+                <button type="button"
+                        class="btn btn-primary btn-sm"
+                        onclick="addCardToCart('{{ p.product_id }}')">
+                  + Add to Cart
+                </button>
+              {% else %}
+                <a href="{{ url_for('product_detail', product_id=p.product_id) }}" class="btn btn-outline btn-sm">Details</a>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card empty-state">
+      <h3 style="font-family:var(--font-serif); margin-bottom:8px;">No furniture matches those filters</h3>
+      <p style="color:var(--muted); margin-bottom:18px;">Try clearing your search terms or widening the price range.</p>
+      <a href="{{ url_for('index') }}" class="btn btn-primary">View Full Catalog</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function selectCardColor(btn, productId, colorName, imageUrl) {
+    const card = btn.closest('.product-card');
+    if (!card) return;
+    card.dataset.selectedColor = colorName;
+    card.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const lbl = document.getElementById('color-lbl-' + productId);
+    if (lbl) lbl.textContent = colorName;
+    const img = document.getElementById('img-' + productId);
+    if (img && imageUrl) {
+      img.dataset.fb = '';
+      img.src = imageUrl;
+    }
+  }
+
+  function addCardToCart(productId) {
+    const card = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+    const color = card ? (card.dataset.selectedColor || '') : '';
+    addToCartAsync(productId, 1, color);
+  }
+</script>
+{% endblock %}

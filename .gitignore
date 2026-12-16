@@ -1,0 +1,5 @@
+__pycache__/
+*.py[cod]
+.env
+furnishfusion_local_db.json
+.DS_Store

@@ -1,0 +1,119 @@
+{% macro furniture_media(image_url, alt_text="Furniture piece", css_class="art-svg", img_id="") %}
+  {% if image_url and (image_url.startswith('http://') or image_url.startswith('https://') or image_url.startswith('/media/')) %}
+    <img {% if img_id %}id="{{ img_id }}"{% endif %} src="{{ image_url }}" alt="{{ alt_text }}" class="product-photo {{ css_class }}" loading="lazy"
+         onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='/media/sofa_emerald';}else{this.style.display='none';this.nextElementSibling.style.display='block';}" />
+    <div style="display:none; width:100%; height:100%;">{{ svg_art('svg:sofa', css_class) }}</div>
+  {% else %}
+    {{ svg_art(image_url or 'svg:sofa', css_class) }}
+  {% endif %}
+{% endmacro %}
+
+{% macro svg_art(kind, css_class="art-svg") %}
+  {% set key = kind.replace('svg:', '') if kind else 'sofa' %}
+  <svg viewBox="0 0 320 220" class="{{ css_class }}" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect width="320" height="220" fill="#F3EDE4"/>
+    <ellipse cx="160" cy="184" rx="108" ry="12" fill="#E3D7C7"/>
+    {% if key == 'armchair' %}
+      <path d="M88 86C88 64 106 48 160 48C214 48 232 64 232 86V132H88V86Z" fill="#C46D45"/>
+      <rect x="74" y="104" width="24" height="48" rx="10" fill="#A95834"/>
+      <rect x="222" y="104" width="24" height="48" rx="10" fill="#A95834"/>
+      <rect x="92" y="122" width="136" height="26" rx="8" fill="#D5825B"/>
+      <line x1="104" y1="152" x2="96" y2="180" stroke="#7A5236" stroke-width="7" stroke-linecap="round"/>
+      <line x1="216" y1="152" x2="224" y2="180" stroke="#7A5236" stroke-width="7" stroke-linecap="round"/>
+    {% elif key == 'coffee_table' %}
+      <rect x="64" y="114" width="192" height="16" rx="8" fill="#E9E1D4" stroke="#8C6242" stroke-width="3"/>
+      <rect x="86" y="130" width="38" height="48" rx="6" fill="#6F4A31"/>
+      <rect x="196" y="130" width="38" height="48" rx="6" fill="#6F4A31"/>
+      <line x1="96" y1="134" x2="96" y2="174" stroke="#8E6245" stroke-width="2"/>
+      <line x1="106" y1="134" x2="106" y2="174" stroke="#8E6245" stroke-width="2"/>
+      <line x1="116" y1="134" x2="116" y2="174" stroke="#8E6245" stroke-width="2"/>
+      <line x1="206" y1="134" x2="206" y2="174" stroke="#8E6245" stroke-width="2"/>
+      <line x1="216" y1="134" x2="216" y2="174" stroke="#8E6245" stroke-width="2"/>
+      <line x1="226" y1="134" x2="226" y2="174" stroke="#8E6245" stroke-width="2"/>
+      <rect x="132" y="96" width="56" height="18" rx="4" fill="#3A5A40"/>
+      <circle cx="212" cy="103" r="11" fill="#C46D45"/>
+    {% elif key == 'bed' %}
+      <rect x="62" y="64" width="196" height="62" rx="14" fill="#DED4C6"/>
+      <rect x="78" y="84" width="76" height="32" rx="8" fill="#FAF7F2"/>
+      <rect x="166" y="84" width="76" height="32" rx="8" fill="#FAF7F2"/>
+      <rect x="52" y="114" width="216" height="40" rx="8" fill="#C9BCA9"/>
+      <rect x="52" y="144" width="216" height="16" rx="4" fill="#8C6444"/>
+      <line x1="68" y1="160" x2="68" y2="180" stroke="#6B4A31" stroke-width="8" stroke-linecap="round"/>
+      <line x1="252" y1="160" x2="252" y2="180" stroke="#6B4A31" stroke-width="8" stroke-linecap="round"/>
+    {% elif key == 'cabinet' %}
+      <rect x="96" y="66" width="128" height="92" rx="8" fill="#9E7452"/>
+      <rect x="108" y="78" width="104" height="30" rx="4" fill="#D9C3A5" stroke="#8C6242" stroke-width="2"/>
+      <rect x="108" y="116" width="104" height="30" rx="4" fill="#D9C3A5" stroke="#8C6242" stroke-width="2"/>
+      <circle cx="160" cy="93" r="4" fill="#463325"/>
+      <circle cx="160" cy="131" r="4" fill="#463325"/>
+      <line x1="112" y1="158" x2="106" y2="180" stroke="#6B4A31" stroke-width="7" stroke-linecap="round"/>
+      <line x1="208" y1="158" x2="214" y2="180" stroke="#6B4A31" stroke-width="7" stroke-linecap="round"/>
+    {% elif key == 'dresser' %}
+      <rect x="64" y="68" width="192" height="92" rx="8" fill="#49392E"/>
+      <rect x="76" y="80" width="80" height="20" rx="3" fill="#685243"/>
+      <rect x="164" y="80" width="80" height="20" rx="3" fill="#685243"/>
+      <rect x="76" y="106" width="80" height="20" rx="3" fill="#685243"/>
+      <rect x="164" y="106" width="80" height="20" rx="3" fill="#685243"/>
+      <rect x="76" y="132" width="80" height="20" rx="3" fill="#685243"/>
+      <rect x="164" y="132" width="80" height="20" rx="3" fill="#685243"/>
+      <line x1="80" y1="160" x2="80" y2="180" stroke="#2D231C" stroke-width="7" stroke-linecap="round"/>
+      <line x1="240" y1="160" x2="240" y2="180" stroke="#2D231C" stroke-width="7" stroke-linecap="round"/>
+    {% elif key == 'dining_table' %}
+      <rect x="50" y="96" width="220" height="16" rx="6" fill="#B68A62"/>
+      <rect x="68" y="112" width="184" height="8" fill="#8E6644"/>
+      <line x1="78" y1="120" x2="68" y2="180" stroke="#8E6644" stroke-width="9" stroke-linecap="round"/>
+      <line x1="242" y1="120" x2="252" y2="180" stroke="#8E6644" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="160" cy="84" r="12" fill="#3A5A40"/>
+      <rect x="151" y="84" width="18" height="12" rx="3" fill="#D5CFC6"/>
+    {% elif key == 'dining_chair' %}
+      <path d="M112 62C112 52 128 48 160 48C192 48 208 52 208 62V82H112V62Z" fill="#332A24"/>
+      <line x1="120" y1="82" x2="120" y2="122" stroke="#332A24" stroke-width="6"/>
+      <line x1="200" y1="82" x2="200" y2="122" stroke="#332A24" stroke-width="6"/>
+      <path d="M160 66L134 122M160 66L186 122" stroke="#332A24" stroke-width="5"/>
+      <rect x="108" y="122" width="104" height="14" rx="5" fill="#D4BA98"/>
+      <line x1="118" y1="136" x2="112" y2="180" stroke="#332A24" stroke-width="7" stroke-linecap="round"/>
+      <line x1="202" y1="136" x2="208" y2="180" stroke="#332A24" stroke-width="7" stroke-linecap="round"/>
+    {% elif key == 'desk' %}
+      <rect x="54" y="102" width="212" height="14" rx="5" fill="#7D563B"/>
+      <rect x="76" y="116" width="168" height="8" rx="3" fill="#34383D"/>
+      <rect x="82" y="124" width="10" height="56" rx="3" fill="#2A2D31"/>
+      <rect x="228" y="124" width="10" height="56" rx="3" fill="#2A2D31"/>
+      <rect x="70" y="176" width="34" height="6" rx="3" fill="#2A2D31"/>
+      <rect x="216" y="176" width="34" height="6" rx="3" fill="#2A2D31"/>
+      <rect x="122" y="64" width="76" height="34" rx="4" fill="#2F3338"/>
+      <rect x="155" y="98" width="10" height="6" fill="#545960"/>
+    {% elif key == 'office_chair' %}
+      <rect x="120" y="50" width="80" height="66" rx="18" fill="#373B40"/>
+      <rect x="114" y="120" width="92" height="16" rx="8" fill="#25282C"/>
+      <line x1="160" y1="136" x2="160" y2="168" stroke="#8C9298" stroke-width="8"/>
+      <path d="M114 176L160 166L206 176" stroke="#8C9298" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="114" cy="179" r="5" fill="#25282C"/>
+      <circle cx="160" cy="179" r="5" fill="#25282C"/>
+      <circle cx="206" cy="179" r="5" fill="#25282C"/>
+    {% elif key == 'lamp' %}
+      <ellipse cx="108" cy="174" rx="22" ry="10" fill="#D9D3C7"/>
+      <rect x="92" y="152" width="32" height="22" rx="4" fill="#E6E1D6"/>
+      <path d="M108 152C108 72 162 46 210 66" stroke="#B68B4C" stroke-width="5" stroke-linecap="round"/>
+      <path d="M188 76H232L242 106H178L188 76Z" fill="#FAF4E8" stroke="#B68B4C" stroke-width="2.5"/>
+      <ellipse cx="210" cy="108" rx="24" ry="6" fill="#FDE68A" opacity="0.7"/>
+    {% elif key == 'shelf' %}
+      <rect x="86" y="42" width="148" height="138" rx="4" stroke="#B68B4C" stroke-width="5"/>
+      <line x1="88" y1="76" x2="232" y2="76" stroke="#4D4A47" stroke-width="4"/>
+      <line x1="88" y1="110" x2="232" y2="110" stroke="#4D4A47" stroke-width="4"/>
+      <line x1="88" y1="144" x2="232" y2="144" stroke="#4D4A47" stroke-width="4"/>
+      <rect x="104" y="54" width="14" height="20" fill="#3A5A40"/>
+      <rect x="122" y="58" width="12" height="16" fill="#C46D45"/>
+      <circle cx="196" cy="98" r="10" fill="#B68B4C"/>
+      <rect x="110" y="122" width="38" height="20" rx="3" fill="#6F4A31"/>
+    {% else %}
+      <rect x="64" y="76" width="192" height="58" rx="14" fill="#D5C8B8"/>
+      <rect x="52" y="102" width="24" height="48" rx="8" fill="#C2B29F"/>
+      <rect x="244" y="102" width="24" height="48" rx="8" fill="#C2B29F"/>
+      <rect x="76" y="122" width="82" height="24" rx="6" fill="#E3D8CA"/>
+      <rect x="162" y="122" width="82" height="24" rx="6" fill="#E3D8CA"/>
+      <rect x="64" y="144" width="192" height="12" rx="4" fill="#9E7452"/>
+      <line x1="80" y1="156" x2="76" y2="180" stroke="#7A5236" stroke-width="7" stroke-linecap="round"/>
+      <line x1="240" y1="156" x2="244" y2="180" stroke="#7A5236" stroke-width="7" stroke-linecap="round"/>
+    {% endif %}
+  </svg>
+{% endmacro %}

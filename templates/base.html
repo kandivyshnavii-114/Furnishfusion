@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}FurnishFusion | Modern Furniture Marketplace{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-alt: #F3EDE4;
+      --ink: #1E1916;
+      --muted: #6C6259;
+      --border: #E5DDD2;
+      --accent: #B85C38;
+      --accent-hover: #9C4827;
+      --sage: #3A5A40;
+      --sage-soft: #E8F0E9;
+      --danger: #B42318;
+      --danger-soft: #FEF3F2;
+      --info-soft: #EFF6FF;
+      --info: #1D4ED8;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 10px 30px rgba(30, 25, 22, 0.06);
+      --shadow-sm: 0 2px 10px rgba(30, 25, 22, 0.05);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: "Georgia", "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top Announcement Bar */
+    .top-banner {
+      background: var(--ink);
+      color: #F7F3EC;
+      font-size: 0.78rem;
+      letter-spacing: 0.03em;
+      padding: 7px 16px;
+      text-align: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.12);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .mode-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ADE80;
+    }
+    .mode-dot.local { background: #FBBF24; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(250, 247, 242, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .nav-links a {
+      color: var(--muted);
+      transition: color 0.15s ease;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--ink);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-dark {
+      background: var(--ink);
+      color: #fff;
+    }
+    .btn-dark:hover { background: #332B26; }
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+    .btn-outline:hover { border-color: var(--ink); background: var(--surface-alt); }
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #FECACA;
+    }
+    .btn-danger:hover { background: #FEE4E2; }
+    .btn-sm { padding: 7px 13px; font-size: 0.82rem; }
+
+    .cart-pill {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .cart-pill:hover { border-color: var(--ink); }
+    .cart-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      min-width: 21px;
+      height: 21px;
+      border-radius: 999px;
+      display: inline-grid;
+      place-items: center;
+      padding: 0 5px;
+    }
+
+    .mobile-toggle {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    /* Flash & Toast Alerts */
+    .flash-stack {
+      margin: 18px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .alert {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .alert-success { background: var(--sage-soft); color: var(--sage); border-color: #B7D3BC; }
+    .alert-error { background: var(--danger-soft); color: var(--danger); border-color: #FECACA; }
+    .alert-info { background: var(--info-soft); color: var(--info); border-color: #BFDBFE; }
+    .alert-close {
+      background: none;
+      border: none;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: inherit;
+      opacity: 0.7;
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toast {
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+      animation: slideIn 0.2s ease;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Common Cards, Badges & Forms */
+    main { flex: 1; padding-bottom: 64px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+    .badge-accent { background: #FBEAE2; color: var(--accent); }
+    .badge-sage { background: var(--sage-soft); color: var(--sage); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+
+    .art-svg, .product-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 15px; }
+    .form-label { font-size: 0.85rem; font-weight: 600; color: var(--ink); }
+    .form-control {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--ink);
+      transition: border-color 0.15s ease;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(184, 92, 56, 0.12);
+    }
+
+    /* Footer */
+    footer {
+      background: var(--ink);
+      color: #D7CFC5;
+      padding: 44px 0 28px;
+      margin-top: auto;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+      gap: 28px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .footer-title {
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .footer-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.86rem; }
+    .footer-list a:hover { color: #fff; }
+    .footer-bottom {
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #9E948A;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 72px;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        padding: 18px 20px;
+        align-items: flex-start;
+      }
+      .nav-links.open { display: flex; }
+      .mobile-toggle { display: inline-flex; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .footer-grid { grid-template-columns: 1fr; }
+      .nav-actions .hide-sm { display: none; }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="top-banner">
+    <span>Complimentary White-Glove Delivery on Orders Over $1,000</span>
+    <span class="mode-pill">
+      <span class="mode-dot {% if storage_mode != 'dynamodb' %}local{% endif %}"></span>
+      {% if storage_mode == 'dynamodb' %}
+        AWS DynamoDB &amp; SNS Connected
+      {% else %}
+        Local Demo Store (AWS-Ready via Boto3)
+      {% endif %}
+    </span>
+  </div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-mark">FF</span>
+        <span>FurnishFusion</span>
+      </a>
+
+      <nav class="nav-links" id="mainNav">
+        <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Catalog</a>
+        <a href="{{ url_for('index', category='Living Room') }}">Living</a>
+        <a href="{{ url_for('index', category='Bedroom') }}">Bedroom</a>
+        <a href="{{ url_for('index', category='Dining') }}">Dining</a>
+        <a href="{{ url_for('index', category='Workspace') }}">Workspace</a>
+        {% if current_user %}
+          <a href="{{ url_for('orders') }}" class="{% if request.endpoint == 'orders' %}active{% endif %}">My Orders</a>
+        {% endif %}
+        {% if current_user and current_user.role == 'admin' %}
+          <a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">Collection Manager</a>
+        {% endif %}
+      </nav>
+
+      <div class="nav-actions">
+        <a href="{{ url_for('cart') }}" class="cart-pill" title="Shopping Cart">
+          <span>Cart</span>
+          <span class="cart-badge" id="navCartCount">{{ cart_count }}</span>
+        </a>
+        {% if current_user %}
+          <span class="badge hide-sm">{{ current_user.full_name.split(' ')[0] }}</span>
+          <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Sign Out</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">Sign In</a>
+          <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm hide-sm">Join</a>
+        {% endif %}
+        <button class="mobile-toggle" id="mobileMenuBtn" aria-label="Toggle Menu">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container flash-stack">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <span>{{ message }}</span>
+              <button class="alert-close" onclick="this.parentElement.remove()" aria-label="Dismiss">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <div id="toast-container"></div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="color:#fff; margin-bottom:10px;">
+            <span class="brand-mark">FF</span>
+            <span>FurnishFusion</span>
+          </div>
+          <p style="font-size:0.86rem; color:#B6ABA0;">
+            Curated architectural furniture crafted for warm, modern living.
+            Engineered on Flask with AWS DynamoDB, SNS, IAM, and EC2 Auto Scaling.
+          </p>
+        </div>
+        <div>
+          <div class="footer-title">Collections</div>
+          <ul class="footer-list">
+            {% for col in collections %}
+              <li><a href="{{ url_for('index', collection=col) }}">{{ col }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div>
+          <div class="footer-title">Marketplace</div>
+          <ul class="footer-list">
+            <li><a href="{{ url_for('index') }}">All Furniture</a></li>
+            <li><a href="{{ url_for('cart') }}">Shopping Cart</a></li>
+            <li><a href="{{ url_for('orders') }}">Order Tracking</a></li>
+            <li><a href="{{ url_for('health') }}">AWS Health Endpoint</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-title">Cloud Stack</div>
+          <ul class="footer-list" style="color:#B6ABA0;">
+            <li>Amazon DynamoDB (4 Tables)</li>
+            <li>Amazon SNS (Checkout Alerts)</li>
+            <li>AWS IAM (Least-Privilege Roles)</li>
+            <li>Amazon EC2 + ELB + Auto Scaling</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 FurnishFusion Marketplace. All rights reserved.</span>
+        <span>Built with Python Flask &amp; Boto3</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+    const mainNav = document.getElementById('mainNav');
+    if (mobileBtn && mainNav) {
+      mobileBtn.addEventListener('click', () => mainNav.classList.toggle('open'));
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    async function addToCartAsync(productId, qty = 1, color = '') {
+      try {
+        const res = await fetch('{{ url_for("cart_add") }}', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: JSON.stringify({ product_id: productId, quantity: qty, color: color })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          const badge = document.getElementById('navCartCount');
+          if (badge) badge.textContent = data.cart_count;
+          showToast(data.message || 'Added to cart!');
+        } else {
+          showToast(data.error || 'Unable to add item.');
+        }
+      } catch (err) {
+        showToast('Network error adding item to cart.');
+      }
+    }
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

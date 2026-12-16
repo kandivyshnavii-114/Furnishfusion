@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% from "_macros.html" import furniture_media %}
+
+{% block title %}Shopping Cart | FurnishFusion{% endblock %}
+
+{% block extra_css %}
+<style>
+  .page-header {
+    padding: 28px 0 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .page-header h1 { font-family: var(--font-serif); font-size: 2rem; }
+  .cart-layout {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .cart-item {
+    display: grid;
+    grid-template-columns: 112px 1fr auto;
+    gap: 16px;
+    padding: 18px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+  }
+  .cart-item:last-child { border-bottom: none; }
+  .cart-thumb {
+    width: 112px;
+    height: 84px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+  }
+  .qty-controls {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .qty-controls button {
+    background: var(--bg);
+    border: none;
+    padding: 5px 11px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .qty-controls button:hover { background: var(--surface-alt); }
+  .qty-controls span { padding: 5px 12px; font-weight: 600; font-size: 0.9rem; }
+  .summary-card { padding: 22px; }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 0.94rem;
+    color: var(--muted);
+  }
+  .summary-total {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 14px;
+    margin-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  @media (max-width: 860px) {
+    .cart-layout { grid-template-columns: 1fr; }
+    .cart-item { grid-template-columns: 84px 1fr; }
+    .cart-thumb { width: 84px; height: 68px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>Your Shopping Cart</h1>
+    {% if items %}
+      <form method="POST" action="{{ url_for('cart_clear') }}">
+        <button type="submit" class="btn btn-outline btn-sm">Clear Cart</button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if items %}
+    <div class="cart-layout">
+      <div class="card">
+        {% for item in items %}
+          <div class="cart-item">
+            <a href="{{ url_for('product_detail', product_id=item.product_id) }}" class="cart-thumb">
+              {{ furniture_media(item.image_url, item.product_name) }}
+            </a>
+            <div>
+              <div style="font-size:0.74rem; color:var(--accent); font-weight:700;">{{ item.collection }}</div>
+              <a href="{{ url_for('product_detail', product_id=item.product_id) }}" style="font-weight:700; font-size:1.02rem;">
+                {{ item.product_name }}
+              </a>
+              <div style="font-size:0.84rem; color:var(--muted);">
+                Color: <strong>{{ item.color }}</strong> &bull; ${{ "{:,.2f}".format(item.unit_price) }} each &bull; {{ item.stock }} available
+              </div>
+              <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <div class="qty-controls">
+                  <form method="POST" action="{{ url_for('cart_update') }}" style="display:inline;">
+                    <input type="hidden" name="product_id" value="{{ item.product_id }}" />
+                    <input type="hidden" name="action" value="dec" />
+                    <button type="submit" aria-label="Decrease quantity">-</button>
+                  </form>
+                  <span>{{ item.quantity }}</span>
+                  <form method="POST" action="{{ url_for('cart_update') }}" style="display:inline;">
+                    <input type="hidden" name="product_id" value="{{ item.product_id }}" />
+                    <input type="hidden" name="action" value="inc" />
+                    <button type="submit" aria-label="Increase quantity">+</button>
+                  </form>
+                </div>
+                <form method="POST" action="{{ url_for('cart_remove') }}" style="margin-top:8px;">
+                  <input type="hidden" name="product_id" value="{{ item.product_id }}" />
+                  <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                </form>
+              </div>
+            </div>
+            <div style="font-weight:800; font-size:1.08rem;">
+              ${{ "{:,.2f}".format(item.line_total) }}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <aside class="card summary-card">
+        <h2 style="font-family:var(--font-serif); font-size:1.3rem; margin-bottom:16px;">Order Summary</h2>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <strong>${{ "{:,.2f}".format(totals.subtotal) }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <strong>
+            {% if totals.shipping_fee == 0 %}
+              Free
+            {% else %}
+              ${{ "{:,.2f}".format(totals.shipping_fee) }}
+            {% endif %}
+          </strong>
+        </div>
+        <div class="summary-row">
+          <span>Estimated Tax (8%)</span>
+          <strong>${{ "{:,.2f}".format(totals.tax) }}</strong>
+        </div>
+        {% if totals.subtotal < 1000 %}
+          <p style="font-size:0.78rem; color:var(--sage); background:var(--sage-soft); padding:8px 10px; border-radius:8px; margin-top:8px;">
+            Add ${{ "{:,.2f}".format(1000 - totals.subtotal) }} more for complimentary delivery.
+          </p>
+        {% endif %}
+        <div class="summary-total">
+          <span>Total</span>
+          <span>${{ "{:,.2f}".format(totals.total) }}</span>
+        </div>
+
+        <div style="margin-top:18px; display:flex; flex-direction:column; gap:10px;">
+          {% if current_user %}
+            <a href="{{ url_for('checkout') }}" class="btn btn-primary">Proceed to Checkout</a>
+          {% else %}
+            <a href="{{ url_for('login', next=url_for('checkout')) }}" class="btn btn-primary">Sign In to Checkout</a>
+          {% endif %}
+          <a href="{{ url_for('index') }}" class="btn btn-outline">Continue Shopping</a>
+        </div>
+      </aside>
+    </div>
+  {% else %}
+    <div class="card" style="padding:52px 24px; text-align:center;">
+      <h2 style="font-family:var(--font-serif); margin-bottom:8px;">Your cart is empty</h2>
+      <p style="color:var(--muted); margin-bottom:20px;">Discover architectural furniture pieces crafted for your home.</p>
+      <a href="{{ url_for('index') }}" class="btn btn-primary">Browse Catalog</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

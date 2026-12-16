@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In | FurnishFusion{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-wrap {
+    max-width: 460px;
+    margin: 42px auto 0;
+  }
+  .auth-card { padding: 30px; }
+  .auth-card h1 { font-family: var(--font-serif); font-size: 1.85rem; margin-bottom: 6px; }
+  .demo-box {
+    margin-top: 20px;
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    font-size: 0.83rem;
+  }
+  .demo-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container auth-wrap">
+  <div class="card auth-card">
+    <h1>Welcome Back</h1>
+    <p style="color:var(--muted); font-size:0.92rem; margin-bottom:20px;">Sign in to access your saved cart, orders, and collections.</p>
+
+    <form method="POST" action="{{ url_for('login') }}" id="loginForm">
+      <input type="hidden" name="next" value="{{ request.args.get('next', '') }}" />
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input id="email" type="email" name="email" class="form-control" required value="{{ email }}" placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input id="password" type="password" name="password" class="form-control" required placeholder="Enter password" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">Sign In</button>
+    </form>
+
+    <div class="demo-box">
+      <strong>Quick Demo Accounts:</strong>
+      <div style="color:var(--muted); margin-top:4px;">
+        Admin: <code>admin@furnishfusion.com</code> / <code>Admin@123</code><br />
+        Customer: <code>alex@furnishfusion.com</code> / <code>Customer@123</code>
+      </div>
+      <div class="demo-btns">
+        <button type="button" class="btn btn-outline btn-sm" onclick="fillDemo('alex@furnishfusion.com', 'Customer@123')">Fill Customer</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="fillDemo('admin@furnishfusion.com', 'Admin@123')">Fill Admin</button>
+      </div>
+    </div>
+
+    <p style="text-align:center; margin-top:18px; font-size:0.88rem; color:var(--muted);">
+      New to FurnishFusion? <a href="{{ url_for('register') }}" style="color:var(--accent); font-weight:600;">Create an account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function fillDemo(email, pwd) {
+    document.getElementById('email').value = email;
+    document.getElementById('password').value = pwd;
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout | FurnishFusion{% endblock %}
+
+{% block extra_css %}
+<style>
+  .checkout-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 24px;
+    padding-top: 28px;
+    align-items: start;
+  }
+  .checkout-card { padding: 24px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .sns-note {
+    background: var(--sage-soft);
+    border: 1px solid #B7D3BC;
+    color: var(--sage);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.85rem;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 860px) {
+    .checkout-grid, .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div style="padding-top:26px;">
+    <h1 style="font-family:var(--font-serif); font-size:2rem;">Checkout &amp; Delivery</h1>
+    <p style="color:var(--muted); font-size:0.94rem;">Complete your order to trigger automated Amazon SNS confirmation alerts.</p>
+  </div>
+
+  <div class="checkout-grid">
+    <form method="POST" action="{{ url_for('checkout') }}" class="card checkout-card">
+      <div class="sns-note">
+        <strong>Automated Checkout Notifications:</strong> Placing this order stores your receipt in Amazon DynamoDB and publishes a confirmation via Amazon SNS.
+      </div>
+
+      <h2 style="font-family:var(--font-serif); font-size:1.25rem; margin-bottom:14px;">Shipping Details</h2>
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label" for="full_name">Recipient Full Name</label>
+          <input id="full_name" name="full_name" class="form-control" required
+                 value="{{ user_record.full_name or current_user.full_name }}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="phone">Contact Phone</label>
+          <input id="phone" name="phone" class="form-control" required
+                 placeholder="+1-555-0199" value="{{ user_record.phone or '' }}" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="street">Street Address</label>
+        <input id="street" name="street" class="form-control" required placeholder="742 Evergreen Terrace, Apt 4B" />
+      </div>
+
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label" for="city">City</label>
+          <input id="city" name="city" class="form-control" required placeholder="Portland" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="state">State / Province</label>
+          <input id="state" name="state" class="form-control" required placeholder="OR" />
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label" for="postal_code">Postal Code</label>
+          <input id="postal_code" name="postal_code" class="form-control" required placeholder="97205" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="country">Country</label>
+          <input id="country" name="country" class="form-control" required value="United States" />
+        </div>
+      </div>
+
+      <h2 style="font-family:var(--font-serif); font-size:1.25rem; margin:16px 0 12px;">Payment Method</h2>
+      <div class="form-group">
+        <select name="payment_method" class="form-control">
+          <option value="Credit Card (Simulated)">Credit / Debit Card (Demo Checkout)</option>
+          <option value="FurnishFusion Financing">FurnishFusion 0% APR Financing</option>
+          <option value="Corporate Invoice">Corporate Studio Invoice</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:13px;">
+        Place Order &mdash; ${{ "{:,.2f}".format(totals.total) }}
+      </button>
+    </form>
+
+    <aside class="card checkout-card">
+      <h2 style="font-family:var(--font-serif); font-size:1.25rem; margin-bottom:14px;">Order Items ({{ items|length }})</h2>
+      <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:16px;">
+        {% for item in items %}
+          <div style="display:flex; justify-content:space-between; gap:10px; font-size:0.9rem; border-bottom:1px solid var(--border); padding-bottom:10px;">
+            <div>
+              <strong>{{ item.product_name }}</strong>
+              <div style="font-size:0.8rem; color:var(--muted);">Qty {{ item.quantity }} &times; ${{ "{:,.2f}".format(item.unit_price) }}</div>
+            </div>
+            <strong>${{ "{:,.2f}".format(item.line_total) }}</strong>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.92rem; color:var(--muted);">
+        <span>Subtotal</span>
+        <span>${{ "{:,.2f}".format(totals.subtotal) }}</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.92rem; color:var(--muted);">
+        <span>Delivery</span>
+        <span>{% if totals.shipping_fee == 0 %}Free{% else %}${{ "{:,.2f}".format(totals.shipping_fee) }}{% endif %}</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:0.92rem; color:var(--muted);">
+        <span>Tax (8%)</span>
+        <span>${{ "{:,.2f}".format(totals.tax) }}</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; padding-top:12px; border-top:1px solid var(--border); font-size:1.2rem; font-weight:800;">
+        <span>Total</span>
+        <span>${{ "{:,.2f}".format(totals.total) }}</span>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

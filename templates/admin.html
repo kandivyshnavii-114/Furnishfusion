@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+{% from "_macros.html" import furniture_media %}
+
+{% block title %}Collection Manager | FurnishFusion Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+  .admin-head {
+    padding: 28px 0 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .admin-head h1 { font-family: var(--font-serif); font-size: 2rem; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card { padding: 18px; }
+  .kpi-card span { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi-card strong { display: block; font-size: 1.65rem; font-family: var(--font-serif); margin-top: 4px; color: var(--ink); }
+
+  .admin-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 22px;
+    align-items: start;
+    margin-bottom: 28px;
+  }
+  .panel { padding: 22px; }
+  .panel h2 { font-family: var(--font-serif); font-size: 1.3rem; margin-bottom: 14px; }
+  .diag-list { display: flex; flex-direction: column; gap: 10px; font-size: 0.86rem; }
+  .diag-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .diag-row code { font-size: 0.8rem; background: var(--surface-alt); padding: 2px 6px; border-radius: 5px; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { padding: 11px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+  th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--bg); }
+  .mini-input {
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.84rem;
+    width: 90px;
+  }
+  @media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .admin-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="admin-head">
+    <div>
+      <h1>Collection &amp; AWS Operations</h1>
+      <p style="color:var(--muted); font-size:0.92rem;">Manage furniture collections, inventory stock, customer orders, and AWS integrations.</p>
+    </div>
+    <form method="POST" action="{{ url_for('admin_seed') }}">
+      <button type="submit" class="btn btn-outline btn-sm">Sync Starter Catalog</button>
+    </form>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="card kpi-card">
+      <span>Catalog Pieces</span>
+      <strong>{{ products|length }}</strong>
+    </div>
+    <div class="card kpi-card">
+      <span>Total Orders</span>
+      <strong>{{ orders|length }}</strong>
+    </div>
+    <div class="card kpi-card">
+      <span>Gross Revenue</span>
+      <strong>${{ "{:,.2f}".format(total_revenue) }}</strong>
+    </div>
+    <div class="card kpi-card">
+      <span>Low Stock (&le;5)</span>
+      <strong style="color:{% if low_stock_count > 0 %}var(--accent){% else %}var(--sage){% endif %};">{{ low_stock_count }}</strong>
+    </div>
+  </div>
+
+  <div class="admin-grid">
+    <div class="card panel">
+      <h2>Add Furniture Piece</h2>
+      <form method="POST" action="{{ url_for('admin_create_product') }}">
+        <div class="form-group">
+          <label class="form-label" for="name">Product Name</label>
+          <input id="name" name="name" class="form-control" required placeholder="e.g., Stockholm Oak Credenza" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label" for="category">Category</label>
+            <select id="category" name="category" class="form-control">
+              {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="collection">Collection</label>
+            <select id="collection" name="collection" class="form-control">
+              {% for col in collections %}
+                <option value="{{ col }}">{{ col }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label" for="price">Price ($)</label>
+            <input id="price" name="price" type="number" step="0.01" min="1" class="form-control" required placeholder="749.00" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="stock">Stock Qty</label>
+            <input id="stock" name="stock" type="number" min="0" class="form-control" required value="10" />
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label" for="material">Material</label>
+            <input id="material" name="material" class="form-control" placeholder="Solid Oak & Brass" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="color">Color</label>
+            <input id="color" name="color" class="form-control" placeholder="Warm Walnut" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="dimensions">Dimensions</label>
+          <input id="dimensions" name="dimensions" class="form-control" placeholder="160 x 45 x 78 cm" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="image_url">Photo URL (HTTPS, S3, or /media/sofa_emerald)</label>
+          <input id="image_url" name="image_url" class="form-control" value="/media/sofa_emerald" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="description">Description</label>
+          <textarea id="description" name="description" rows="2" class="form-control" placeholder="Brief craftsmanship details..."></textarea>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; margin-bottom:14px; font-size:0.88rem; font-weight:600;">
+          <input type="checkbox" name="featured" value="1" /> Feature on storefront
+        </label>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Add to Catalog</button>
+      </form>
+    </div>
+
+    <div class="card panel">
+      <h2>AWS Cloud &amp; IAM Diagnostics</h2>
+      <div class="diag-list">
+        <div class="diag-row">
+          <span>Active Storage Backend</span>
+          <span class="badge {% if diagnostics.storage_mode == 'dynamodb' %}badge-sage{% else %}badge-accent{% endif %}">
+            {{ diagnostics.storage_mode|upper }}
+          </span>
+        </div>
+        <div class="diag-row"><span>AWS Region</span><code>{{ diagnostics.region }}</code></div>
+        <div class="diag-row"><span>IAM Account (STS)</span><code>{{ diagnostics.iam_account }}</code></div>
+        <div class="diag-row"><span>IAM Principal ARN</span><code style="word-break:break-all;">{{ diagnostics.iam_arn }}</code></div>
+        <div class="diag-row"><span>EC2 Instance ID</span><code>{{ diagnostics.ec2_instance_id }}</code></div>
+        <div class="diag-row"><span>Users Table (PK: email)</span><code>{{ diagnostics.tables.users }}</code></div>
+        <div class="diag-row"><span>Products Table (PK: product_id)</span><code>{{ diagnostics.tables.products }}</code></div>
+        <div class="diag-row"><span>Cart Table (PK: user_email, SK: product_id)</span><code>{{ diagnostics.tables.cart }}</code></div>
+        <div class="diag-row"><span>Orders Table (PK: user_email, SK: order_id)</span><code>{{ diagnostics.tables.orders }}</code></div>
+        <div class="diag-row"><span>Amazon SNS Topic</span><code style="word-break:break-all;">{{ diagnostics.sns_topic_arn }}</code></div>
+        <div class="diag-row"><span>Amazon S3 Asset Bucket</span><code>{{ diagnostics.s3_bucket }}</code></div>
+      </div>
+      {% if diagnostics.init_note %}
+        <p style="margin-top:12px; font-size:0.8rem; color:var(--muted); background:var(--bg); padding:10px; border-radius:8px;">
+          <strong>Status Note:</strong> {{ diagnostics.init_note }}
+        </p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card panel" style="margin-bottom:26px;">
+    <h2>Manage Furniture Inventory</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Category / Collection</th>
+            <th>Price ($)</th>
+            <th>Stock</th>
+            <th>Featured</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+            <tr>
+              <td>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <div style="width:52px; height:38px; border-radius:6px; overflow:hidden; flex-shrink:0; border:1px solid var(--border);">
+                    {{ furniture_media(p.resolved_image, p.name) }}
+                  </div>
+                  <div>
+                    <strong>{{ p.name }}</strong>
+                    <div style="font-size:0.75rem; color:var(--muted);">{{ p.product_id }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>{{ p.category }}<br /><span style="font-size:0.76rem; color:var(--muted);">{{ p.collection }}</span></td>
+              <td>
+                <form method="POST" action="{{ url_for('admin_update_product', product_id=p.product_id) }}" id="upd-{{ p.product_id }}">
+                  <input type="hidden" name="name" value="{{ p.name }}" />
+                  <input type="hidden" name="category" value="{{ p.category }}" />
+                  <input type="hidden" name="collection" value="{{ p.collection }}" />
+                  <input type="hidden" name="description" value="{{ p.description }}" />
+                  <input type="hidden" name="image_url" value="{{ p.image_url }}" />
+                </form>
+                <input type="number" step="0.01" name="price" value="{{ p.price }}" class="mini-input" form="upd-{{ p.product_id }}" />
+              </td>
+              <td>
+                <input type="number" name="stock" value="{{ p.stock }}" class="mini-input" style="width:70px;" form="upd-{{ p.product_id }}" />
+              </td>
+              <td>
+                <input type="checkbox" name="featured" value="1" {% if p.featured %}checked{% endif %} form="upd-{{ p.product_id }}" />
+              </td>
+              <td>
+                <div style="display:flex; gap:6px;">
+                  <button type="submit" class="btn btn-outline btn-sm" form="upd-{{ p.product_id }}">Save</button>
+                  <form method="POST" action="{{ url_for('admin_delete_product', product_id=p.product_id) }}"
+                        onsubmit="return confirm('Delete {{ p.name }}?');">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card panel">
+    <h2>Recent Customer Orders (Amazon SNS Updates)</h2>
+    {% if orders %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Update Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in orders %}
+              <tr>
+                <td><strong>{{ o.order_id }}</strong><br /><span style="font-size:0.75rem; color:var(--muted);">{{ o.created_at }}</span></td>
+                <td>{{ o.customer_name }}<br /><span style="font-size:0.76rem; color:var(--muted);">{{ o.user_email }}</span></td>
+                <td><strong>${{ "{:,.2f}".format(o.total_amount|float) }}</strong></td>
+                <td><span class="badge badge-sage">{{ o.status }}</span></td>
+                <td>
+                  <form method="POST" action="{{ url_for('admin_update_order_status') }}" style="display:flex; gap:6px; align-items:center;">
+                    <input type="hidden" name="user_email" value="{{ o.user_email }}" />
+                    <input type="hidden" name="order_id" value="{{ o.order_id }}" />
+                    <select name="status" class="mini-input" style="width:125px;">
+                      {% for st in order_statuses %}
+                        <option value="{{ st }}" {% if o.status == st %}selected{% endif %}>{{ st }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-dark btn-sm">Notify</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color:var(--muted); font-size:0.9rem;">No customer orders yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

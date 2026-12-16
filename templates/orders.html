@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders | FurnishFusion{% endblock %}
+
+{% block extra_css %}
+<style>
+  .orders-wrap { padding-top: 28px; }
+  .order-card { padding: 20px; margin-bottom: 18px; }
+  .order-card.highlight { border-color: var(--sage); box-shadow: 0 0 0 3px rgba(58,90,64,0.14); }
+  .order-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .order-items { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .order-item-row { display: flex; justify-content: space-between; font-size: 0.92rem; }
+  .order-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container orders-wrap">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
+    <div>
+      <h1 style="font-family:var(--font-serif); font-size:2rem;">Order History</h1>
+      <p style="color:var(--muted); font-size:0.92rem;">Track shipments and Amazon SNS checkout notifications.</p>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-outline btn-sm">Continue Browsing</a>
+  </div>
+
+  {% if orders %}
+    {% for order in orders %}
+      <article class="card order-card {% if placed_id == order.order_id %}highlight{% endif %}">
+        <div class="order-top">
+          <div>
+            <strong style="font-size:1.05rem;">{{ order.order_id }}</strong>
+            <div style="font-size:0.82rem; color:var(--muted);">Placed on {{ order.created_at }}</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="badge badge-sage">{{ order.status }}</span>
+            <strong style="font-size:1.1rem;">${{ "{:,.2f}".format(order.total_amount|float) }}</strong>
+          </div>
+        </div>
+
+        <div class="order-items">
+          {% for item in order['items'] %}
+            <div class="order-item-row">
+              <span>{{ item.product_name }} &times; {{ item.quantity }}</span>
+              <strong>${{ "{:,.2f}".format(item.line_total|float) }}</strong>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="order-foot">
+          <div>
+            Ship to: {{ order.shipping_address.street }}, {{ order.shipping_address.city }}, {{ order.shipping_address.state }} {{ order.shipping_address.postal_code }}
+          </div>
+          <div>
+            Notification: <strong>{{ order.sns_provider or 'SNS' }}</strong>
+            {% if order.sns_message_id %}
+              (ID: <code>{{ order.sns_message_id[:20] }}</code>)
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  {% else %}
+    <div class="card" style="padding:48px 24px; text-align:center;">
+      <h2 style="font-family:var(--font-serif); margin-bottom:8px;">No orders placed yet</h2>
+      <p style="color:var(--muted); margin-bottom:18px;">When you check out, your orders and SNS confirmation IDs appear here.</p>
+      <a href="{{ url_for('index') }}" class="btn btn-primary">Explore Furniture</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

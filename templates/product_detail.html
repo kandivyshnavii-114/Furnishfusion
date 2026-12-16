@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% from "_macros.html" import furniture_media %}
+
+{% block title %}{{ product.name }} | FurnishFusion{% endblock %}
+
+{% block extra_css %}
+<style>
+  .breadcrumb {
+    padding: 22px 0 12px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 34px;
+    padding: 24px;
+    align-items: start;
+  }
+  .detail-media {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    aspect-ratio: 16 / 11;
+  }
+  .detail-title {
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    line-height: 1.2;
+    margin: 8px 0 10px;
+  }
+  .detail-price {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .specs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0;
+    padding: 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .spec-item span { display: block; font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .spec-item strong { font-size: 0.92rem; }
+  .buy-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 20px;
+  }
+  .color-picker-wrap { margin: 16px 0 8px; }
+  .color-picker-title { font-size: 0.84rem; font-weight: 700; margin-bottom: 9px; }
+  .color-chips { display: flex; gap: 9px; flex-wrap: wrap; }
+  .color-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .color-chip:hover { border-color: var(--ink); }
+  .color-chip.active {
+    border-color: var(--ink);
+    background: var(--surface-alt);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+  .color-chip-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.2);
+  }
+  .related-section { margin-top: 44px; }
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 18px;
+    margin-top: 16px;
+  }
+  @media (max-width: 860px) {
+    .detail-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="breadcrumb">
+    <a href="{{ url_for('index') }}">Catalog</a>
+    <span>/</span>
+    <a href="{{ url_for('index', category=product.category) }}">{{ product.category }}</a>
+    <span>/</span>
+    <span style="color:var(--ink); font-weight:600;">{{ product.name }}</span>
+  </div>
+
+  <div class="card detail-grid">
+    <div class="detail-media">
+      {{ furniture_media(product.resolved_image, product.name, "art-svg", "detailMainImg") }}
+    </div>
+
+    <div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <span class="badge badge-accent">{{ product.collection }}</span>
+        <span class="badge">{{ product.category }}</span>
+        <span class="badge">&#9733; {{ "%.1f"|format(product.rating|float) }}</span>
+      </div>
+
+      <h1 class="detail-title">{{ product.name }}</h1>
+      <div class="detail-price">${{ "{:,.2f}".format(product.price|float) }}</div>
+
+      <p style="color:var(--muted); font-size:0.98rem;">{{ product.description }}</p>
+
+      <div class="specs-grid">
+        <div class="spec-item">
+          <span>Material</span>
+          <strong>{{ product.material }}</strong>
+        </div>
+        <div class="spec-item">
+          <span>Dimensions</span>
+          <strong>{{ product.dimensions }}</strong>
+        </div>
+        <div class="spec-item">
+          <span>Finish / Color</span>
+          <strong id="detailSelectedColor">{{ product.color }}</strong>
+        </div>
+        <div class="spec-item">
+          <span>Availability</span>
+          {% if product.stock|int > 0 %}
+            <strong style="color:var(--sage);">{{ product.stock }} ready to ship</strong>
+          {% else %}
+            <strong style="color:var(--danger);">Out of stock</strong>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if product.resolved_colors %}
+        <div class="color-picker-wrap">
+          <div class="color-picker-title">Choose Colorway: <span id="pickerColorName">{{ product.color }}</span></div>
+          <div class="color-chips">
+            {% for opt in product.resolved_colors %}
+              <button type="button"
+                      class="color-chip {% if loop.first %}active{% endif %}"
+                      onclick="selectDetailColor(this, '{{ opt.name }}', '{{ opt.image_url }}')">
+                <span class="color-chip-dot" style="background-color: {{ opt.hex }};"></span>
+                <span>{{ opt.name }}</span>
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if product.stock|int > 0 %}
+        <form method="POST" action="{{ url_for('cart_add') }}" class="buy-row">
+          <input type="hidden" name="product_id" value="{{ product.product_id }}" />
+          <input type="hidden" name="color" id="detailColorInput" value="{{ product.color }}" />
+          <label for="qty" class="form-label" style="margin:0;">Qty</label>
+          <input id="qty" type="number" name="quantity" value="1" min="1" max="{{ product.stock }}"
+                 class="form-control" style="width:86px;" />
+          <button type="submit" class="btn btn-primary" style="flex:1;">Add to Shopping Cart</button>
+        </form>
+      {% else %}
+        <button class="btn btn-outline" disabled style="width:100%;">Currently Out of Stock</button>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if related %}
+    <section class="related-section">
+      <h2 style="font-family:var(--font-serif); font-size:1.45rem;">Complementary Pieces</h2>
+      <div class="related-grid">
+        {% for r in related %}
+          <a href="{{ url_for('product_detail', product_id=r.product_id) }}" class="card" style="overflow:hidden; display:block;">
+            <div style="height:160px; background:var(--surface-alt); border-bottom:1px solid var(--border);">
+              {{ furniture_media(r.resolved_image, r.name) }}
+            </div>
+            <div style="padding:14px;">
+              <div style="font-size:0.75rem; color:var(--accent); font-weight:700;">{{ r.collection }}</div>
+              <div style="font-weight:700; margin:2px 0 4px;">{{ r.name }}</div>
+              <div style="font-weight:800;">${{ "{:,.2f}".format(r.price|float) }}</div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function selectDetailColor(btn, colorName, imageUrl) {
+    document.querySelectorAll('.color-chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    const lbl1 = document.getElementById('pickerColorName');
+    const lbl2 = document.getElementById('detailSelectedColor');
+    const inp = document.getElementById('detailColorInput');
+    if (lbl1) lbl1.textContent = colorName;
+    if (lbl2) lbl2.textContent = colorName;
+    if (inp) inp.value = colorName;
+    const img = document.getElementById('detailMainImg');
+    if (img && imageUrl) {
+      img.dataset.fb = '';
+      img.src = imageUrl;
+    }
+  }
+</script>
+{% endblock %}
