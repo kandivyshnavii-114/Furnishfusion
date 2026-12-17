@@ -1,15 +1,6 @@
-"""
-FurnishFusion - Modern Furniture Marketplace
-Backend powered by Python Flask + AWS Boto3 (DynamoDB, SNS, IAM, EC2, optional S3/Lambda/SES).
-
-Folder structure rules:
-- All backend Python code resides in this single `app.py` file.
-- All HTML, CSS, and JavaScript live inside `templates/`.
-- No `static/` folder is used.
-"""
 
 from __future__ import annotations
-
+import boto3
 import argparse
 import base64
 import copy
@@ -36,7 +27,17 @@ from flask import (
 )
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
+# ---------------- AWS CONNECTION ----------------
+REGION = os.environ.get("AWS_REGION", "ap-south-1")
 
+dynamodb = boto3.resource('dynamodb', region_name=REGION)
+sns = boto3.client('sns', region_name=REGION)
+
+users_table = dynamodb.Table('FurnishFusion_Users')
+products_table = dynamodb.Table('FurnishFusion_Products')
+cart_table = dynamodb.Table('FurnishFusion_Cart')
+orders_table = dynamodb.Table('FurnishFusion_Orders')
+SNS_TOPIC_ARN =" arn:aws:sns:ap-southeast-2:736681843439:FurnishFusion"
 # Load .env if python-dotenv is installed (optional for beginner setups)
 try:
     from dotenv import load_dotenv
